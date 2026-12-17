@@ -12,7 +12,7 @@ A lightweight, accessible cybersecurity web application built with **Python (Fla
 
 ## Quick Start
 ```bash
-git clone [https://github.com/](https://github.com/)<your-username>/SafeClick-Shield.git
+git clone https://github.com/Kunal-Mungase/SafeClick-Shield.git
 cd SafeClick-Shield
 pip install -r requirements.txt
 python app.py
