@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeClick Shield — Simple Online Safety & Phishing Checker</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #14213d;
+      --muted: #4a5568;
+      --border: #d7e0ec;
+      --primary: #0b5ed7;
+      --primary-hover: #084298;
+      --safe-bg: #e8f8ef;
+      --safe-border: #198754;
+      --safe-text: #0f5132;
+      --warn-bg: #fff8e1;
+      --warn-border: #d97706;
+      --warn-text: #7c2d12;
+      --danger-bg: #fdecec;
+      --danger-border: #dc2626;
+      --danger-text: #7f1d1d;
+      --base-size: 18px;
+    }
+
+    body.large-text { --base-size: 21px; }
+    body.xlarge-text { --base-size: 24px; }
+
+    body.high-contrast {
+      --bg: #000000;
+      --card: #121212;
+      --text: #ffffff;
+      --muted: #e2e8f0;
+      --border: #ffd60a;
+      --primary: #ffd60a;
+      --primary-hover: #ffea70;
+      --safe-bg: #083b24;
+      --safe-border: #4ade80;
+      --safe-text: #ffffff;
+      --warn-bg: #452603;
+      --warn-border: #facc15;
+      --warn-text: #ffffff;
+      --danger-bg: #4c0d0d;
+      --danger-border: #f87171;
+      --danger-text: #ffffff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+      font-size: var(--base-size);
+      line-height: 1.55;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .access-bar {
+      background: #14213d;
+      color: #ffffff;
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .access-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .access-btn {
+      background: #ffffff;
+      color: #14213d;
+      border: 2px solid #ffffff;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .access-btn:hover { background: #e2e8f0; }
+
+    header {
+      background: var(--card);
+      border-bottom: 3px solid var(--border);
+      padding: 22px 16px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 6px 0;
+      font-size: 1.85em;
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.02em;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 22px auto 60px auto;
+      padding: 0 16px;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .nav-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px;
+      font-size: 0.95em;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+    }
+
+    .nav-btn:hover { border-color: var(--primary); transform: translateY(-1px); }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    body.high-contrast .nav-btn.active,
+    body.high-contrast .btn-primary {
+      color: #000000;
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel.active { display: block; }
+
+    h2 { margin-top: 0; font-size: 1.45em; }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      font-size: 1em;
+      padding: 15px 16px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: var(--card);
+      color: var(--text);
+      margin-bottom: 14px;
+    }
+
+    textarea { min-height: 120px; resize: vertical; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 15px 26px;
+      font-size: 1.05em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.92em;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { border-color: var(--primary); }
+
+    .result-box {
+      margin-top: 22px;
+      border-radius: 16px;
+      padding: 22px;
+      border: 3px solid var(--border);
+    }
+
+    .result-SAFE { background: var(--safe-bg); border-color: var(--safe-border); color: var(--safe-text); }
+    .result-CAUTION { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .result-DANGER { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+
+    .badge {
+      display: inline-block;
+      font-weight: 800;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9em;
+      margin-bottom: 10px;
+      background: rgba(0, 0, 0, 0.12);
+    }
+
+    .flag-list {
+      margin: 12px 0;
+      padding-left: 22px;
+    }
+
+    .flag-list li { margin-bottom: 8px; }
+
+    details {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    summary { font-weight: 700; cursor: pointer; }
+
+    .quiz-card {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .fake-browser {
+      background: #1e293b;
+      color: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-family: Consolas, monospace;
+      word-break: break-all;
+      margin: 10px 0 14px 0;
+    }
+
+    .step-card {
+      border-left: 6px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      padding: 16px 18px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-num { font-size: 1.8em; font-weight: 800; color: var(--primary); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      margin-bottom: 22px;
+      font-size: 0.85em;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: left;
+      word-break: break-word;
+    }
+
+    th { background: rgba(11, 94, 215, 0.1); }
+  </style>
+</head>
+<body>
+
+  <!-- Senior Accessibility Toolbar -->
+  <div class="access-bar">
+    <div><strong>Easy-View Controls:</strong> Make text larger or turn on Voice Help</div>
+    <div class="access-controls">
+      <button class="access-btn" onclick="setTextSize('normal')">A Normal</button>
+      <button class="access-btn" onclick="setTextSize('large')">A+ Large</button>
+      <button class="access-btn" onclick="setTextSize('xlarge')">A++ Extra Large</button>
+      <button class="access-btn" onclick="toggleContrast()">High Contrast</button>
+      <button class="access-btn" onclick="stopSpeech()">Stop Voice</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>SafeClick Shield</h1>
+    <p>Check any website link or message before you click — simple, clear, and safe for everyone.</p>
+  </header>
+
+  <main class="container">
+    <!-- Main Navigation -->
+    <nav class="nav-grid" aria-label="Main tools">
+      <button class="nav-btn active" onclick="openTab('tab-link', this)">1. Check a Link</button>
+      <button class="nav-btn" onclick="openTab('tab-msg', this)">2. Check a Message</button>
+      <button class="nav-btn" onclick="openTab('tab-quiz', this)">3. Spot the Fake</button>
+      <button class="nav-btn" onclick="openTab('tab-panic', this)">4. Clicked a Bad Link?</button>
+      <button class="nav-btn" onclick="openTab('tab-data', this)">5. History &amp; Backend</button>
+    </nav>
+
+    <!-- TAB 1: LINK CHECKER -->
+    <section id="tab-link" class="panel active">
+      <h2>Step 1: Paste a Website Link to Check</h2>
+      <p>Got a link on WhatsApp, SMS, or Email? Paste it below before clicking. We will tell you in plain words if it is safe.</p>
+
+      <label for="urlInput">Website Link:</label>
+      <input type="text" id="urlInput" placeholder="Example: http://sbi-kyc-verify.xyz/login" />
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="scanUrl()">Check This Link Now</button>
+        <button class="btn-secondary" onclick="fillUrl('http://sbi-kyc-update-alert.xyz/verify')">Try a Fake Bank Link</button>
+        <button class="btn-secondary" onclick="fillUrl('https://www.incometax.gov.in')">Try a Real Govt Link</button>
+      </div>
+
+      <div id="urlResult"></div>
+    </section>
+
+    <!-- TAB 2: MESSAGE CHECKER -->
+    <section id="tab-msg" class="panel">
+      <h2>Check a Suspicious SMS or WhatsApp Message</h2>
+      <p>Paste the full message below. SafeClick Shield checks for scam threats, OTP traps, and hidden fake links.</p>
+
+      <label for="msgInput">Paste Message Here:</label>
+      <textarea id="msgInput" placeholder="Paste the SMS or WhatsApp message here..."></textarea>
+
+      <div class="btn-row">
+        <button class="btn-primary" onclick="scanMessage()">Check This Message</button>
+        <button class="btn-secondary" onclick="fillMsg('URGENT: Your electricity power will be disconnected tonight at 9 PM. Update bill immediately at http://bill-pay-urgent.xyz or share OTP with our officer.')">Try a Scam Message</button>
+        <button class="btn-secondary" onclick="fillMsg('Hi, dinner is ready at 8 PM. Call me when you leave home.')">Try a Normal Message</button>
+      </div>
+
+      <div id="msgResult"></div>
+    </section>
+
+    <!-- TAB 3: SPOT THE FAKE TRAINER -->
+    <section id="tab-quiz" class="panel">
+      <h2>Practice: Real Website vs. Fake Scam</h2>
+      <p>Look at each example carefully and choose whether it is <strong>REAL (Safe)</strong> or <strong>FAKE (Scam)</strong>.</p>
+      <div id="quizArea">Loading practice examples...</div>
+    </section>
+
+    <!-- TAB 4: EMERGENCY PANIC GUIDE + REPORT SCAM -->
+    <section id="tab-panic" class="panel">
+      <h2>Accidentally Clicked a Bad Link? Stay Calm.</h2>
+      <p>Follow these 4 simple steps right now. You can also press <strong>Read Steps Aloud</strong>.</p>
+
+      <div class="btn-row" style="margin-bottom:16px;">
+        <button class="btn-primary" onclick="speakPanicSteps()">Read Steps Aloud</button>
+      </div>
+
+      <div class="step-card">
+        <strong>Step 1: Do NOT type anything else and close the webpage.</strong><br/>
+        If you only clicked the link and did not enter passwords, OTPs, or download an app, closing the browser usually keeps you safe.
+      </div>
+      <div class="step-card">
+        <strong>Step 2: Turn off Wi-Fi / Mobile Data if an unknown app downloaded.</strong><br/>
+        Do NOT install any APK file or screen-sharing app like AnyDesk or QuickSupport.
+      </div>
+      <div class="step-card">
+        <strong>Step 3: If you shared bank details or an OTP, call your bank immediately.</strong><br/>
+        Use the official customer care number printed on the back of your debit/credit card—never search Google for bank helpline numbers.
+      </div>
+      <div class="step-card">
+        <strong>Step 4: Report Cyber Fraud within 24 hours.</strong><br/>
+        In India, call the National Cyber Crime Helpline <strong>1930</strong> or visit <strong>cybercrime.gov.in</strong>.
+      </div>
+
+      <hr style="margin: 24px 0;" />
+      <h3>Report a Scam Link to Warn Others</h3>
+      <label for="reportItem">Suspicious Link or Phone Number:</label>
+      <input type="text" id="reportItem" placeholder="Example: http://fake-kyc-bank.xyz" />
+      <label for="reportCategory">Type of Scam:</label>
+      <select id="reportCategory">
+        <option>Fake Bank / KYC Link</option>
+        <option>Electricity / Utility Disconnection</option>
+        <option>Lottery / Free Prize</option>
+        <option>Fake Police / Parcel Call</option>
+        <option>Other Scam</option>
+      </select>
+      <label for="reportNotes">Short Note (Optional):</label>
+      <input type="text" id="reportNotes" placeholder="Received on WhatsApp..." />
+      <button class="btn-primary" onclick="submitReport()">Save Scam Report</button>
+      <div id="reportStatus" style="margin-top:12px; font-weight:700;"></div>
+    </section>
+
+    <!-- TAB 5: BACKEND DATA & AUDIT HISTORY -->
+    <section id="tab-data" class="panel">
+      <h2>Scan History &amp; SQLite Backend Data</h2>
+      <p>Live records stored automatically in the backend <code>safeclick.db</code> SQLite database.</p>
+
+      <div class="btn-row" style="margin-bottom:16px;">
+        <button class="btn-primary" onclick="loadDashboard()">Refresh Backend Data</button>
+      </div>
+
+      <div id="statsArea" class="stats-grid"></div>
+      <h3>Recent Website Link Scans (Table: <code>url_scans</code>)</h3>
+      <div id="urlTableArea"></div>
+
+      <h3>Recent Message Scans (Table: <code>message_scans</code>)</h3>
+      <div id="msgTableArea"></div>
+
+      <h3>Community Scam Reports (Table: <code>reported_scams</code>)</h3>
+      <div id="reportTableArea"></div>
+    </section>
+  </main>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function setTextSize(mode) {
+      document.body.classList.remove("large-text", "xlarge-text");
+      if (mode === "large") document.body.classList.add("large-text");
+      if (mode === "xlarge") document.body.classList.add("xlarge-text");
+    }
+
+    function toggleContrast() {
+      document.body.classList.toggle("high-contrast");
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        alert("Voice Read-Aloud is not supported in this browser.");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.rate = 0.92;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function stopSpeech() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function openTab(tabId, btnEl) {
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btnEl.classList.add("active");
+      if (tabId === "tab-quiz") loadQuiz();
+      if (tabId === "tab-data") loadDashboard();
+    }
+
+    function fillUrl(val) {
+      document.getElementById("urlInput").value = val;
+      scanUrl();
+    }
+
+    function fillMsg(val) {
+      document.getElementById("msgInput").value = val;
+      scanMessage();
+    }
+
+    async function scanUrl() {
+      const url = document.getElementById("urlInput").value.trim();
+      const box = document.getElementById("urlResult");
+      if (!url) {
+        box.innerHTML = `<div class="result-box result-CAUTION">Please paste a link first.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="result-box">Checking link safety... please wait a moment.</div>`;
+
+      try {
+        const res = await fetch("/api/scan-url", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          box.innerHTML = `<div class="result-box result-CAUTION">${escapeHtml(data.error)}</div>`;
+          return;
+        }
+
+        const flagsHtml = data.plain_flags.length
+          ? `<ul class="flag-list">${data.plain_flags.map(f => `<li>${escapeHtml(f)}</li>`).join("")}</ul>`
+          : `<p>No suspicious patterns detected.</p>`;
+
+        const safeHtml = data.safe_signals.length
+          ? `<p><strong>Positive signs:</strong> ${escapeHtml(data.safe_signals.join(" "))}</p>`
+          : "";
+
+        const voiceSummary = `${data.headline} Risk score is ${data.risk_score} out of 100. ${data.senior_advice}`;
+
+        box.innerHTML = `
+          <div class="result-box result-${escapeHtml(data.verdict)}">
+            <span class="badge">${escapeHtml(data.verdict)} &bull; Risk Score: ${data.risk_score}/100</span>
+            <h3>${escapeHtml(data.headline)}</h3>
+            <p>${escapeHtml(data.senior_advice)}</p>
+            <button class="btn-secondary" onclick="speakText(${JSON.stringify(voiceSummary)})">Read Verdict Aloud</button>
+            <h4 style="margin-top:16px;">Why we gave this result:</h4>
+            ${flagsHtml}
+            ${safeHtml}
+            <details>
+              <summary>Technical Security Details (For Analysts)</summary>
+              <p>
+                <strong>Hostname:</strong> ${escapeHtml(data.hostname)}<br/>
+                <strong>Base Domain:</strong> ${escapeHtml(data.base_domain)}<br/>
+                <strong>Protocol:</strong> ${escapeHtml(data.technical.scheme)}<br/>
+                <strong>Domain Entropy:</strong> ${data.technical.entropy}<br/>
+                <strong>DNS IP:</strong> ${escapeHtml(data.technical.ip_address)}<br/>
+                <strong>SSL Status:</strong> ${data.technical.ssl_valid ? "Valid" : "Not Verified"} (${escapeHtml(data.technical.ssl_issuer)})
+              </p>
+            </details>
+          </div>
+        `;
+      } catch (e) {
+        box.innerHTML = `<div class="result-box result-DANGER">Could not reach the local backend server. Make sure app.py is running.</div>`;
+      }
+    }
+
+    async function scanMessage() {
+      const message = document.getElementById("msgInput").value.trim();
+      const box = document.getElementById("msgResult");
+      if (!message) {
+        box.innerHTML = `<div class="result-box result-CAUTION">Please paste a message first.</div>`;
+        return;
+      }
+      box.innerHTML = `<div class="result-box">Analyzing message...</div>`;
+
+      const res = await fetch("/api/scan-message", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        box.innerHTML = `<div class="result-box result-CAUTION">${escapeHtml(data.error)}</div>`;
+        return;
+      }
+
+      const flagsHtml = data.flags.length
+        ? `<ul class="flag-list">${data.flags.map(f => `<li>${escapeHtml(f)}</li>`).join("")}</ul>`
+        : `<p>No scam keywords or dangerous links detected.</p>`;
+
+      const voiceMsg = `${data.headline}. ${data.advice}`;
+      box.innerHTML = `
+        <div class="result-box result-${escapeHtml(data.verdict)}">
+          <span class="badge">${escapeHtml(data.verdict)} &bull; Risk Score: ${data.risk_score}/100</span>
+          <h3>${escapeHtml(data.headline)}</h3>
+          <p>${escapeHtml(data.advice)}</p>
+          <button class="btn-secondary" onclick="speakText(${JSON.stringify(voiceMsg)})">Read Result Aloud</button>
+          <h4 style="margin-top:14px;">Warning Signs Found:</h4>
+          ${flagsHtml}
+        </div>
+      `;
+    }
+
+    let quizData = [];
+    let quizIndex = 0;
+    let quizScore = 0;
+
+    async function loadQuiz() {
+      const res = await fetch("/api/quiz");
+      const data = await res.json();
+      quizData = data.scenarios;
+      quizIndex = 0;
+      quizScore = 0;
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const area = document.getElementById("quizArea");
+      if (quizIndex >= quizData.length) {
+        fetch("/api/quiz/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ score: quizScore, total: quizData.length })
+        });
+        area.innerHTML = `
+          <div class="result-box result-SAFE">
+            <h3>Practice Complete! Your Score: ${quizScore} / ${quizData.length}</h3>
+            <p>Great job practicing! You are now much better prepared to spot fake websites and scam messages.</p>
+            <button class="btn-primary" onclick="loadQuiz()">Practice Again</button>
+          </div>
+        `;
+        return;
+      }
+
+      const q = quizData[quizIndex];
+      area.innerHTML = `
+        <div class="quiz-card">
+          <p><strong>Example ${quizIndex + 1} of ${quizData.length}</strong> &bull; ${escapeHtml(q.channel)}</p>
+          <h3>${escapeHtml(q.title)}</h3>
+          <p><strong>Sender:</strong> ${escapeHtml(q.sender)}</p>
+          <p>${escapeHtml(q.message)}</p>
+          <div class="fake-browser">${escapeHtml(q.display_url)}</div>
+          <div class="btn-row">
+            <button class="btn-primary" onclick="answerQuiz(false)">REAL (Safe)</button>
+            <button class="btn-primary" style="background:#dc2626;" onclick="answerQuiz(true)">FAKE (Scam)</button>
+          </div>
+          <div id="quizFeedback"></div>
+        </div>
+      `;
+    }
+
+    function answerQuiz(userThinksPhishing) {
+      const q = quizData[quizIndex];
+      const correct = userThinksPhishing === q.is_phishing;
+      if (correct) quizScore++;
+
+      const fb = document.getElementById("quizFeedback");
+      fb.innerHTML = `
+        <div class="result-box ${correct ? "result-SAFE" : "result-CAUTION"}">
+          <h3>${correct ? "Correct!" : "Good try — let us see why:"}</h3>
+          <p>${escapeHtml(q.plain_reason)}</p>
+          <ul class="flag-list">${q.clues.map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
+          <button class="btn-primary" onclick="nextQuiz()">Next Example</button>
+        </div>
+      `;
+    }
+
+    function nextQuiz() {
+      quizIndex++;
+      renderQuizQuestion();
+    }
+
+    function speakPanicSteps() {
+      speakText(
+        "Stay calm. Step 1: Do not type any password or OTP, and close the webpage. " +
+        "Step 2: Turn off internet if an unknown app downloaded. " +
+        "Step 3: If you shared bank details, call the official number on the back of your bank card immediately. " +
+        "Step 4: In India, call 1 9 3 0 to report cyber fraud."
+      );
+    }
+
+    async function submitReport() {
+      const item = document.getElementById("reportItem").value.trim();
+      const category = document.getElementById("reportCategory").value;
+      const notes = document.getElementById("reportNotes").value.trim();
+      const status = document.getElementById("reportStatus");
+
+      const res = await fetch("/api/report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ item, category, notes })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        status.textContent = data.error;
+        return;
+      }
+      status.textContent = data.message;
+      document.getElementById("reportItem").value = "";
+      document.getElementById("reportNotes").value = "";
+    }
+
+    async function loadDashboard() {
+      const res = await fetch("/api/dashboard");
+      const data = await res.json();
+
+      document.getElementById("statsArea").innerHTML = `
+        <div class="stat-card"><div class="stat-num">${data.stats.total_url_scans}</div><div>Links Checked</div></div>
+        <div class="stat-card"><div class="stat-num">${data.stats.dangerous_links}</div><div>Scams Flagged</div></div>
+        <div class="stat-card"><div class="stat-num">${data.stats.total_msg_scans}</div><div>Messages Checked</div></div>
+        <div class="stat-card"><div class="stat-num">${data.stats.total_reports}</div><div>Scams Reported</div></div>
+      `;
+
+      document.getElementById("urlTableArea").innerHTML = renderTable(
+        ["ID", "Hostname", "Score", "Verdict", "Time"],
+        data.url_scans.map(r => [r.id, r.hostname, `${r.risk_score}/100`, r.verdict, r.scanned_at])
+      );
+
+      document.getElementById("msgTableArea").innerHTML = renderTable(
+        ["ID", "Message Preview", "Score", "Verdict", "Time"],
+        data.message_scans.map(r => [r.id, r.message_preview, `${r.risk_score}/100`, r.verdict, r.scanned_at])
+      );
+
+      document.getElementById("reportTableArea").innerHTML = renderTable(
+        ["ID", "Reported Item", "Category", "Time"],
+        data.reported_scams.map(r => [r.id, r.suspicious_item, r.category, r.reported_at])
+      );
+    }
+
+    function renderTable(headers, rows) {
+      if (!rows.length) return "<p>No records yet.</p>";
+      const ths = headers.map(h => `<th>${escapeHtml(h)}</th>`).join("");
+      const trs = rows.map(r => `<tr>${r.map(c => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
+      return `<table><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+    }
+  </script>
+</body>
+</html>
